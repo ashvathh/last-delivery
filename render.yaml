@@ -1,0 +1,11 @@
+# Render reads this file: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: last-delivery-game
+    runtime: node
+    plan: free
+    # The closest region to India. It can't be changed later.
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz

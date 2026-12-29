@@ -1,0 +1,9 @@
+// One goat. It has been in a lorry, on a railway line and up a mountain, and it would like it to be known.
+import { bagMesh } from './kit.js';
+const sin = Math.sin, cos = Math.cos;
+export function goat(m, x, z, yaw = 0, y = 1.3, s = 1) {
+  const g = bagMesh(m, b => { b.egg(0, .62, 0, .22, .26, .42, 0xf3e6c8, { n: 12, m: 8, id: 1300 }); b.egg(.02, .7, -.12, .225, .2, .24, 0x8a5a3b, { n: 10, m: 7, id: 1306 }); b.egg(0, .95, .46, .13, .15, .19, 0xf3e6c8, { n: 10, m: 7, id: 1301 }); b.tube([0, .7, .3], [0, .92, .42], .11, 7, 0xf3e6c8, { id: 1300, r2: .1 }); for (const k of [-1, 1]) { b.tube([k * .06, 1.06, .42], [k * .13, 1.26, .28], .024, 5, 0x6d4c35, { id: 1302, r2: .008 }); for (const q of [-.24, .24]) b.tube([k * .12, .5, q], [k * .12, 0, q], .04, 5, 0x5b4a3a, { id: 1303 }); b.poly([[k * .1, .98, .4], [k * .3, .93, .36], [k * .12, .88, .4]], 0xd8b48a, { id: 1304 }); b.poly([[k * .3, .93, .36], [k * .1, .98, .4], [k * .12, .88, .4]], 0xd8b48a, { id: 1304 }); b.ball(k * .115, .98, .53, .024, 0x17121f, { n: 6, m: 4, id: 1307 }); } b.tube([0, .82, .62], [0, .66, .64], .03, 5, 0xe8dcc0, { id: 1305, r2: .01 }); b.tube([0, .78, -.4], [0, .92, -.52], .04, 5, 0xf3e6c8, { id: 1300, r2: .02 }); b.tube([-.12, .84, .36], [.12, .84, .38], .03, 6, 0xd2342a, { id: 1308 }); b.ball(0, .76, .44, .035, 0xffd23f, { n: 6, m: 4, id: 1309 }); });
+  g.scale.setScalar(s); g.position.set(x, y, z); g.rotation.y = yaw; g.castShadow = true;
+  const q = { g, id: 'goat', get x() { return g.position.x; }, get z() { return g.position.z; }, get y() { return g.position.y; }, get yaw() { return g.rotation.y; }, set(X, Y, Z, a, p = 0) { g.position.set(X, Y, Z); g.rotation.set(p, a, 0, 'YXZ'); }, head(v) { const a = g.rotation.y; return v.set(g.position.x + sin(a) * .5 * s, g.position.y + .95 * s, g.position.z + cos(a) * .5 * s); } };
+  return q;
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Delivery</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="Last Delivery is a comic-style open-world story game set in Neelapatnam, a rainy Indian harbour city. You ride a courier scooter, run across rooftops, sneak, tail and race through a mystery about one parcel. It plays on a laptop with a phone as the controller, or with a keyboard, and keeps your progress.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="boot"><div class="bt"><b>LAST<br>DELIVERY</b><i id="bootmsg">Opening the shutters…</i><div class="bar"><span id="bootbar"></span></div></div></div>
+<canvas id="view"></canvas>
+<div id="page"></div>
+<div id="hud" class="off">
+  <div id="mini"><canvas id="mmap" width="300" height="300"></canvas><div id="area"></div><div id="clock"></div></div>
+  <div id="goal"><span id="goalt"></span><em id="goald"></em></div>
+  <div id="right"><div id="cash"></div><div id="heat"></div><div id="timer"></div><div id="meters"></div></div>
+  <div id="speed"><b id="kmh">0</b><span>km/h</span><i id="nitro"></i></div>
+  <div id="prompt"></div><div id="toast"></div><div id="cross"></div>
+</div>
+<button id="ham" tabindex="-1" aria-label="Menu: pause and settings" title="Menu: pause and settings"><i></i><i></i><i></i></button>
+<div id="bars"><i></i><i></i></div>
+<div id="talk"></div><div id="words"></div><div id="tags"></div>
+<div id="cap"></div><div id="banner"></div><div id="menu"></div><div id="fade"></div><div id="savei"></div>
+<script type="module" src="js/start.js"></script>
+</body>
+</html>

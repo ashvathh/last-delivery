@@ -1,0 +1,27 @@
+// Puffs, sparks, glows, splashes, arrows on the road: one batch of little quads.
+import { THREE, fxMat, makeRain, U, pwAt } from './gfx.js';
+import { G, on, rr } from './state.js';
+import { ground } from './phys.js';
+import { live } from './marks.js';
+import { lamps } from './town.js';
+import { word } from './hud.js';
+import { S } from './sfx.js';
+const MAX = 1100, M = new THREE.Matrix4(), q = new THREE.Quaternion(), qf = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), p = new THREE.Vector3(), s = new THREE.Vector3(), qy = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+export class Fx {
+  constructor(scene) { const g = new THREE.PlaneGeometry(1, 1); this.c0 = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); this.c1 = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); g.setAttribute('c0', this.c0); g.setAttribute('c1', this.c1); this.m = new THREE.InstancedMesh(g, fxMat, MAX); this.m.frustumCulled = false; this.m.renderOrder = 5; scene.add(this.m); this.rain = makeRain(); scene.add(this.rain); this.p = []; this.n = 0; this.lt = 0; this.near = []; this.flash = 0; }
+  add(o) { if (this.p.length < 420) this.p.push({ t: 0, vx: 0, vy: 0, vz: 0, g: 0, grow: 0, a: 1, k: 1, c: [1, 1, 1], s: .3, life: .6, ...o }); }
+  puff(x, y, z, n = 5, c = [1, .97, .9], sz = .3, sp = 1.6) { for (let i = 0; i < n; i++) { const a = rr(0, 6.28); this.add({ x, y: y + rr(0, .2), z, vx: Math.cos(a) * rr(.3, sp), vz: Math.sin(a) * rr(.3, sp), vy: rr(.4, 1.4), grow: sz * 1.4, s: sz * rr(.6, 1), c, life: rr(.35, .65), g: 1 }); } }
+  sparks(x, y, z, n = 8, c = [1, .85, .3]) { for (let i = 0; i < n; i++) { const a = rr(0, 6.28); this.add({ k: 5, x, y, z, vx: Math.cos(a) * rr(1, 6), vz: Math.sin(a) * rr(1, 6), vy: rr(1, 5), g: 14, s: rr(.08, .2), c, life: rr(.25, .55) }); } }
+  splash(x, y, z, k = 1) { for (let i = 0; i < 10 * k; i++) { const a = rr(0, 6.28), v = rr(.6, 2.6) * k; this.add({ k: 6, x: x + Math.cos(a) * .2, y, z: z + Math.sin(a) * .2, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rr(1.5, 4.5) * Math.sqrt(k), g: 13, s: rr(.05, .14) * Math.sqrt(k), c: [.86, .96, 1], life: rr(.3, .8) }); } this.add({ k: 3, flat: 1, x, y: y + .04, z, s: .5 * k, grow: 4 * k, c: [.9, 1, 1], life: .6 }); }
+  quad(x, y, z, sx, sy, k, c, a, o = {}) { if (this.n >= MAX) return; const i = this.n++; p.set(x, y, z); s.set(sx, sy, 1); if (o.flat !== undefined) { qy.setFromAxisAngle(UP, o.flat || 0); q.copy(qy).multiply(qf); } else if (o.up) { const cam = G.cam.c.position; q.setFromAxisAngle(UP, Math.atan2(cam.x - x, cam.z - z)); } else q.copy(G.cam.c.quaternion); M.compose(p, q, s); this.m.setMatrixAt(i, M); this.c0.setXYZW(i, c[0], c[1], c[2], a); this.c1.setXYZW(i, k, o.s || 0, 0, 0); }
+  update(dt) {
+    this.n = 0; const cam = G.cam.c.position; this.rain.visible = U.uRain.value > .02; this.rain.material.uniforms.uC.value.copy(cam); this.rain.material.uniforms.uDry.value = U.uRain.value > .02 && (live.ice && cam.x > live.ice.hall[0] && cam.x < live.ice.hall[2] && cam.z > live.ice.hall[1] && cam.z < live.ice.hall[3] && cam.y < 9 ? 60 : ground(cam.x, cam.z, cam.y + 9, 0) > cam.y + .35 ? 6.5 : 0);
+    for (let i = this.p.length - 1; i >= 0; i--) { const o = this.p[i]; o.t += dt; if (o.t > o.life) { this.p[i] = this.p[this.p.length - 1]; this.p.pop(); continue; } o.vy -= o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.s += o.grow * dt; const f = o.t / o.life; if (o.k === 1) { const d = Math.exp(-3 * dt); o.vx *= d; o.vz *= d; } this.quad(o.x, o.y, o.z, o.s * 2 * (o.k === 1 ? 1 - f * f * .8 : 1), o.s * 2 * (o.k === 1 ? 1 - f * f * .8 : 1), o.k, o.c, o.k === 1 ? 1 : (1 - f) * o.a, o.flat ? { flat: 0 } : { s: o.seed }); }
+    const night = U.uNight.value; if (night > .15 && (U.uPower.value > .15 || G.lit?.length)) { this.lt -= dt; if (this.lt < 0) { this.lt = .6; this.near = lamps.filter(l => l.post && Math.hypot(l.x - cam.x, l.z - cam.z) < 120 && pwAt(l.x, l.z) > .3); } for (const l of this.near) { const r = 2.6; this.quad(l.x, l.y, l.z, r, r, 0, [1, .72, .36], .55 * night); } }
+    for (const f of G.fxq || []) f(this, dt); this.m.count = this.n; this.m.instanceMatrix.needsUpdate = this.c0.needsUpdate = this.c1.needsUpdate = true; if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * (this.flash > .6 ? 7 : 1.8)); U.uFlash.value = this.flash;
+  }
+}
+const isWet = () => U.uWet.value > .4;
+export function hookFx() {
+  const F = () => G.fx, P = () => G.P; on('step', (x, y, z, sp) => { S.step(sp, isWet() && y < 1.6); if (sp > 4.6) F().puff(x, y + .05, z, isWet() ? 0 : 1, [1, .96, .86], .13, .5); if (isWet() && y < 1.7) F().splash(x, y + .03, z, .22); }); on('jump', () => { S.jump(); F().puff(P().x, P().y, P().z, 3, [1, .97, .9], .15); }); on('land', v => { S.land(v); if (v > 5) F().puff(P().x, P().y, P().z, 6, [1, .97, .9], .2); if (v > 11) { word('THUD!', P().x, P().y + 1.4, P().z, '#ff7a6b'); G.cam.add(.5); } }); on('vault', () => S.whoosh(.1)); on('climb', () => S.climb()); on('rung', () => S.rung()); on('zip', () => { S.whoosh(.3); word('ZZZIP!', P().x, P().y + 2, P().z, '#8fd6ea'); }); on('zipend', () => S.land(4)); on('splash', (x, z, k) => { S.splash(k); F().splash(x, U.uWater.value, z, 1.6); word('CHHAPAAK!', x, 2, z, '#8fd6ea'); }); on('ripple', (x, y, z) => F().add({ k: 3, flat: 1, x, y: y + .05, z, s: .3, grow: 1.6, c: [.9, 1, 1], life: .8, a: .6 }));
+}

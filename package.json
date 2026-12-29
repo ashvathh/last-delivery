@@ -1,0 +1,14 @@
+{
+  "name": "last-delivery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Last Delivery: a story game for the laptop, with a phone as the controller",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node server.js",
+    "play": "node build.js && node server.js",
+    "test": "node test/link.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" }
+}
